@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>CFBundleName</key><string>GameNotes</string>
+  <key>CFBundleDisplayName</key><string>GameNotes</string>
+  <key>CFBundleIdentifier</key><string>com.github.nfoerster.gamenotes</string>
+  <key>CFBundleExecutable</key><string>GameNotes</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleIconFile</key><string>GameNotes.icns</string>
+  <key>CFBundleVersion</key><string>1.2.0</string>
+  <key>CFBundleShortVersionString</key><string>1.2.0</string>
+  <key>LSMinimumSystemVersion</key><string>14.0</string>
+  <key>NSHighResolutionCapable</key><true/>
+  <key>NSMicrophoneUsageDescription</key><string>Listen for your start word and record playtest notes during a session.</string>
+  <key>NSScreenCaptureUsageDescription</key><string>Save a screenshot when you start a playtest note.</string>
+</dict></plist>

@@ -1,15 +1,19 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+#if !NET
 using System.Drawing;
 using System.Drawing.Imaging;
+#endif
 using System.IO;
 using System.Linq;
 using System.Net;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+#if !NET
 using System.Web.Script.Serialization;
+#endif
 
 namespace GameNotes {
     sealed class Qwen {
@@ -78,6 +82,14 @@ namespace GameNotes {
                 throw new IOException("Model missing. Run “ollama pull "+model+"” or select another model.");
         }
         static string ImageData(string path) {
+#if NET
+            using var src=SkiaSharp.SKBitmap.Decode(path) ?? throw new IOException("Unreadable screenshot.");
+            double scale=Math.Min(1,1440.0/Math.Max(src.Width,src.Height));
+            using var small=src.Resize(new SkiaSharp.SKImageInfo(Math.Max(1,(int)(src.Width*scale)),
+                Math.Max(1,(int)(src.Height*scale))),SkiaSharp.SKFilterQuality.Medium);
+            using var jpeg=small.Encode(SkiaSharp.SKEncodedImageFormat.Jpeg,85);
+            return Convert.ToBase64String(jpeg.ToArray());
+#else
             using(var src=Image.FromFile(path)) {
                 double scale=Math.Min(1,1440.0/Math.Max(src.Width,src.Height));
                 using(var small=new Bitmap(src,Math.Max(1,(int)(src.Width*scale)),Math.Max(1,(int)(src.Height*scale))))
@@ -86,6 +98,7 @@ namespace GameNotes {
                     return Convert.ToBase64String(buffer.ToArray());
                 }
             }
+#endif
         }
         string Draft(string note,string image,Studio studio) {
             const string instruction="Write a concise playtest issue in English, even if the observation is in German. "+

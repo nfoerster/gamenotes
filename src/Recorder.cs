@@ -1,14 +1,17 @@
 using System;
 using System.Collections.Generic;
-using System.Drawing;
-using System.Drawing.Imaging;
 using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
 using System.Text;
+#if !NET
+using System.Drawing;
+using System.Drawing.Imaging;
 using System.Windows.Forms;
+#endif
 
 namespace GameNotes {
+#if !NET
     static class ScreenGrab {
         [StructLayout(LayoutKind.Sequential)] struct Rect { public int left,top,right,bottom; }
         [DllImport("user32")] static extern IntPtr GetForegroundWindow();
@@ -51,6 +54,7 @@ namespace GameNotes {
         }
     }
 
+#endif
     sealed class Finding {
         public readonly DateTimeOffset Time=DateTimeOffset.Now;
         public readonly List<string> Sentences=new List<string>();

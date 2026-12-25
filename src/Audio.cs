@@ -5,9 +5,12 @@ using System.IO;
 using System.Media;
 using System.Runtime.InteropServices;
 using System.Text;
+#if !NET
 using System.Web.Script.Serialization;
+#endif
 
 namespace GameNotes {
+#if !NET
     // All native audio buffers belong to the same worker. Avoid callbacks into managed code.
     sealed class Microphone : IDisposable {
         [StructLayout(LayoutKind.Sequential, Pack=2)]
@@ -102,8 +105,13 @@ namespace GameNotes {
         }
     }
 
+#endif
     sealed class Speech : IDisposable {
+#if NET
+        const string Lib="vosk";
+#else
         const string Lib="libvosk.dll";
+#endif
         [DllImport(Lib)] static extern void vosk_set_log_level(int level);
         [DllImport(Lib)] static extern IntPtr vosk_model_new(string path);
         [DllImport(Lib)] static extern void vosk_model_free(IntPtr model);
@@ -168,6 +176,7 @@ namespace GameNotes {
             }
             stream.Position=stream.Length;
         }
+#if !NET
         public static SoundPlayer Chime(params int[] notes) {
             var stream=new MemoryStream();
             Header(stream);
@@ -181,5 +190,6 @@ namespace GameNotes {
             player.Load();
             return player;
         }
+#endif
     }
 }

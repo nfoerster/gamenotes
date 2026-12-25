@@ -3,7 +3,9 @@ using System.Diagnostics;
 using System.IO;
 using System.Text;
 using System.Threading;
+#if !NET
 using System.Web.Script.Serialization;
+#endif
 
 namespace GameNotes {
     // One instance per batch. Only send the note and a resized JPEG through stdin.
@@ -12,8 +14,14 @@ namespace GameNotes {
         readonly JavaScriptSerializer json=new JavaScriptSerializer {MaxJsonLength=32000000};
         public class Reply {public string text {get;set;} public string error {get;set;}}
         public Studio() {
+#if NET
+            string python=Environment.GetEnvironmentVariable("GAMENOTES_STUDIO_PYTHON") ??
+                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
+                    ".unsloth/studio/unsloth_studio/bin/python");
+#else
             string python=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
                 @".unsloth\studio\unsloth_studio\Scripts\python.exe");
+#endif
             if(!File.Exists(python) || !File.Exists("Studio.py"))
                 throw new IOException("Unsloth Studio or Studio.py is missing. See Guide.txt.");
             var info=new ProcessStartInfo(python,"-I -X utf8 -u Studio.py"){

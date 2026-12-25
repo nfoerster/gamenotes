@@ -19,7 +19,7 @@ LOAD_ARGS = ["--load-mode", "mmap", "--cache-type-k", "q4_0",
 
 
 def model_path():
-    for parent in (HOME, HOME.parent):
+    for parent in (HOME, HOME.parent, Path.home() / "GameNotes"):
         path = parent / "Unsloth" / "Qwen4-35B-A3B-GGUF" / NAME
         if all(f.is_file() for f in (path, path.with_name(NAME.replace("00001", "00002")),
                                      path.with_name("mmproj-F16.gguf"))):
