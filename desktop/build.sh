@@ -34,6 +34,16 @@ unzip -q "$work/models.zip" 'vosk-model-*/*' 'Whisper/ggml-small-q5_1.bin' -d "$
 cp app/Whisper/*license.txt "$out/Whisper/"
 cp app/Studio.py app/Apache-2.0.txt app/ThirdParty.txt desktop/README.md "$out/"
 dotnet publish desktop/GameNotes.csproj -c Release -r "$rid" --self-contained true "${publish[@]}" -o "$out"
+nuget=${NUGET_PACKAGES:-"$HOME/.nuget/packages"}
+cp desktop/Notices.md "$out/Notices.txt"
+for component in skiasharp harfbuzzsharp "microsoft.netcore.app.runtime.$rid"; do
+    for notice in "$nuget/$component"/*/*.txt; do
+        if [[ -f $notice ]]; then
+            printf '\n\n%s / %s\n\n' "$component" "$(basename "$notice")" >> "$out/Notices.txt"
+            cat "$notice" >> "$out/Notices.txt"
+        fi
+    done
+done
 cc -O2 -fPIC -I"$work" -c desktop/audio.c -o "$work/audio.o"
 if [[ $rid == osx-* ]]; then
     fetch https://files.pythonhosted.org/packages/44/19/5e8299237bc2005c3d155d3b48adba6fd6484465ad5c970302fc1d37947d/vosk-0.3.44-py3-none-macosx_10_6_universal2.whl vosk.whl 029d0b3d6a5cff874c575b8a5814a4cccfb37608cff52e846c02a8c67a882801

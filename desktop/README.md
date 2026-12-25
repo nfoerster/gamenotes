@@ -18,4 +18,6 @@ Install and start Ollama separately, then run `ollama pull qwen3.5:9b` or `ollam
 
 ## Components and source
 
+The package includes Notices.txt with runtime and font licenses.
+
 GameNotes uses .NET 10, Avalonia and Inter, SkiaSharp, miniaudio 0.11.23 (MIT-0), Vosk (Apache 2.0, macOS 0.3.44 or Linux 0.3.45), German and US English Vosk models, whisper.cpp and Whisper Small. ThirdParty.txt lists download sources for the shared models and Windows-specific dependencies. The Windows DLLs are excluded from these packages. See [the build script](https://github.com/nfoerster/gamenotes/blob/main/desktop/build.sh) for platform-specific sources and checksums.
