@@ -1,0 +1,180 @@
+SPIELNOTIZ    /    Spielen und Beobachtungen festhalten
+
+Schnellstart
+
+1. Starte Spielnotiz.exe. Falls du die ZIP verwendest, entpacke
+   vorher den ganzen Inhalt in einen beschreibbaren Ordner.
+   Lass die DLLs und den Modellordner neben der EXE.
+2. Wähle dein Mikrofon und klicke auf „Sitzung starten“. Sag ein
+   paar Worte und prüfe den Pegel. Minimiere die App und öffne das Spiel.
+3. Sag „Feedback“. Beim Erkennen des Wortes entsteht der Screenshot.
+   Warte auf den aufsteigenden Doppelton und beschreibe den Fund.
+4. Sag „Stop“ und mach eine kurze Sprechpause. Der absteigende
+   Doppelton bestätigt das Speichern. Du kannst direkt weiterspielen
+   und für die nächste Notiz wieder „Feedback“ sagen.
+5. Klicke neben der Windows-Uhr auf das Wellensymbol. „Sitzung beenden“
+   schaltet das Mikrofon aus. Auch beim Schließen der App wird eine
+   laufende Notiz gespeichert. Warte, bis „Mikrofon aus“ erscheint.
+6. Schließe das Spiel, um Speicher freizugeben. Wähle unten
+   „Unsloth · Qwen 4“ und klicke „Entwürfe erstellen“. Spielnotiz
+   lädt das Modell über die lokale Installation von Unsloth Studio.
+   Der Ordner mit den fertigen Entwürfen öffnet sich anschließend.
+   Du brauchst dazu kein Chatfenster und keinen Terminalbefehl.
+
+Beispiel für Symbiosis
+
+„Feedback“    [Ton]
+„Ich öffne das Lager und klicke zweimal auf Sortieren.
+Jetzt ist die Liste leer. Wenn ich das Lager wieder öffne,
+sind alle Materialien noch da.“
+„Stop“        [Pause]
+
+Eine gute Notiz beschreibt die Aktion, das beobachtete Ergebnis und
+was du erwartet hast. Nenne bei Bedarf die Spielversion. Das hilft
+später beim Reproduzieren.
+
+Steuerung
+
+• Strg + Umschalt + F9 startet oder speichert eine Notiz während der
+  Sitzung. Der Hotkey funktioniert auch bei minimierter App, sofern
+  Windows ihn freigibt. Die App meldet eine belegte Tastenkombination.
+• Start- und Stoppwort lassen sich vor der Sitzung ändern. Verwende
+  zwei verschiedene deutsche Einzelwörter, z. B. „Notiz“ und „Ende“.
+  Beim Start prüft die App den Wortschatz. Ein Stoppwort mitten im
+  Satz beendet die Aufnahme erst, wenn danach eine Sprechpause folgt.
+• Die Aufnahme endet zur Sicherheit nach zehn Minuten je Notiz.
+  Die Sitzung bleibt aktiv. Das Symbol neben der Uhr ist grau bei
+  ausgeschaltetem Mikrofon, mint beim Zuhören und orange bei Aufnahme.
+• Einstellungen.txt speichert die Auswahl beim Starten einer Sitzung.
+
+Dateien und Auswertung
+
+Sobald das Mikrofon bereit ist, legt Spielnotiz für jede Sitzung
+einen eigenen Ordner mit Startdatum und Uhrzeit an. Beispiel
+
+Protokoll\Sitzung_2026-12-24_15-30-00\
+    Findings.md     Alle Notizen dieser Sitzung mit relativen Links
+    Screenshots\    Bildschirmfotos (PNG)
+    Audio\          Sprachaufnahmen (WAV)
+    Entwuerfe\      Erst nach der lokalen Auswertung
+
+„Stop“ speichert eine Notiz. Erst „Sitzung beenden“ schließt die
+Sitzung ab. Beim nächsten Start entsteht ein neuer Ordner. Auch eine
+Sitzung ohne Aufnahme hat eine eigene Datei mit Überschrift.
+
+Unter „Protokoll“ ist nach dem Beenden die letzte Sitzung ausgewählt.
+Hier kannst du ältere Sitzungen und das bisherige Sammelprotokoll
+auswählen. „Text“ öffnet die zugehörige Findings.md, „Ordner“ den
+zugehörigen Ordner. Während der Aufnahme gilt die laufende Sitzung.
+„Protokollordner“ im Menü neben der Uhr zeigt alle Sitzungen.
+Bei gesperrter Textdatei versucht die App eine eigene Markdown-Datei
+je Eintrag zu speichern.
+
+Vosk erkennt laufend die Befehle. Nach dem Endton wandelt Whisper
+Small die WAV-Datei im Hintergrund in deutschen Text um. Die App
+verwendet bis zu vier CPU-Threads dafür. Wenn Whisper scheitert,
+steht der Vosk-Text mit einem Hinweis im Protokoll.
+
+Lokale Issue-Entwürfe
+
+Die Vorauswahl verwendet Unsloth Studio mit Qwen4-35B-A3B in der
+Variante UD-Q3_K_XL. Ein laufendes lokales Studio auf Port 8888 kann
+die Auswertung übernehmen. Wenn Studio geschlossen ist, startet
+Spielnotiz dessen Modell im Hintergrund und gibt den Speicher nach
+der Auswertung wieder frei. Bitte kein zweites großes Modell parallel
+laden. Pro Eintrag aus Findings.md erhält das Modell das Transkript,
+den Fenstertitel und, falls vorhanden, den verkleinerten Screenshot.
+Qwen erstellt pro Fund eine Markdown-Datei im ausgewählten
+Sitzungsordner unter Entwuerfe\Unsloth-Qwen4. Bei den Ollama-Alternativen
+heißen die Unterordner Qwen4 und Qwen3.5.
+Vorhandene Entwürfe desselben Modells werden übersprungen.
+Verschiebe einen Entwurf vor einer erneuten Auswertung desselben
+Funds. Beim Abbrechen bleiben fertige Dateien bestehen. Prüfe die
+Entwürfe vor der Nutzung. Es wird nichts auf GitHub veröffentlicht.
+
+Unsloth Studio für den Chat öffnen
+
+Starte Unsloth-Studio.cmd oder Qwen-4-Chat.cmd. Das Modell wird beim
+Start von Studio geladen. Die Weboberfläche läuft lokal unter
+http://127.0.0.1:8888. Die allgemeine Desktop-Verknüpfung „Unsloth
+Studio“ startet Studio mit eigener Modellauswahl.
+Lass das Konsolenfenster beim Chatten offen. Falls Studio beim
+ersten Besuch zur Einrichtung eines lokalen Passworts auffordert,
+wähle ein eigenes. Zum Beenden im Konsolenfenster Strg+C drücken.
+Beim Spielen kannst du Studio geschlossen lassen.
+Wenn ein anderes Modell in Studio aktiv ist, entlade es vor der
+Auswertung oder schließe Studio. Die App wechselt fremde Modelle
+nicht automatisch aus. Bei wenig freiem RAM kann die Auswertung
+langsamer laufen. Die Spracheingabe in Spielnotiz verwendet das
+mitgelieferte Whisper und ist unabhängig vom Diktat in Studio.
+
+Für einen anderen PC
+
+Die ZIP enthält die App, Whisper und Vosk. Die optionalen Sprachmodelle
+für die Auswertung und die Studio-Installation sind separat. Für
+Unsloth das Windows-Web-Studio im Standardpfad installieren und
+den vollständigen Ordner Unsloth neben den entpackten App-Ordner kopieren.
+Alternativ darf Unsloth direkt im App-Ordner liegen. Darin erwartet
+die App Qwen4-35B-A3B-GGUF mit beiden UD-Q3_K_XL-Dateien und
+mmproj-F16.gguf im selben Verzeichnis. Siehe Drittanbieter.txt.
+
+Lokales Qwen-4-Profil für Chat und Spielnotiz
+
+• 131.072 Tokens Kontext (128K), Flash Attention aktiv, MTP aktiv
+• K und V des Hauptmodells verwenden Q4_0. Lademodus mmap
+• --moe-cache-mib 8192 --moe-cache-cpu-share 0 --cache-ram 0
+
+Lade das Modell nach einer Profiländerung neu. Bei knappem RAM kann
+der Start länger dauern. Ein geschlossenes Spiel gibt Speicher frei.
+Die Ausgabegrenze je Issue-Entwurf bleibt bei 750 Tokens.
+
+Ollama als Alternative
+
+Bei wenig Speicher „Ollama · Qwen 3.5 9B“ wählen. Die Ollama-Optionen
+verwenden die lokale Schnittstelle auf 127.0.0.1, Port 11434. Auf einem
+neuen PC nach der Installation von Ollama das gewünschte Modell einmal
+herunterladen, z. B. mit „ollama pull qwen3.5:9b“.
+
+Für den bisherigen Ollama-Chat kannst du Ollama-Chat.cmd öffnen oder
+„ollama run qwen4:35b-a3b“ im Terminal eingeben. Mit /bye beendest
+du den Chat. „ollama stop qwen4:35b-a3b“ gibt Speicher direkt frei.
+
+Zum Auswerten den jeweiligen Sitzungsordner zusammenlassen. Beispiel
+für einen Auftrag an Codex nach der Spielsession
+
+„Lies die Findings.md und prüfe die verlinkten Screenshots.
+Gruppiere Duplikate. Erstelle je Problem einen Issue-Entwurf mit
+Titel, Reproduktionsschritten, Ist, Soll, offenen Fragen und
+Fund-ID. Markiere Unsicherheiten und veröffentliche nichts.“
+
+Lokale Verarbeitung
+
+Während einer Sitzung wertet die App den Mikrofoneingang lokal aus.
+Erst beim Start einer Notiz speichert sie Bild und Ton. Die WAV enthält beim
+Sprachstart bis zu eine halbe Sekunde Vorlauf aus dem Arbeitsspeicher
+und kann die Befehle enthalten. Die Verarbeitung bleibt auf dem PC.
+Auch Sprache aus Lautsprechern oder vom Voicechat kann auslösen.
+Verwende möglichst Kopfhörer und beachte die Privatsphäre anderer.
+
+Die App reagiert auf jedes aktive Fenster, auch außerhalb des Spiels.
+„Aktives Fenster“ erfasst die sichtbare Innenfläche einschließlich
+eventuell darüberliegender Inhalte. „Ganzer Monitor“ erfasst den
+Bildschirm des aktiven Fensters. Beende die Sitzung vor dem Wechsel
+zu privaten Inhalten. Prüfe Dateien vor einer Weitergabe.
+
+Wenn etwas nicht klappt
+
+• Kein Pegel? Anderen Eingang auswählen, Windows-Mikrofonzugriff für
+  Desktop-Apps und die Stummschaltung am Headset prüfen.
+• Keine Bestätigung? „Stop“ deutlich allein sagen, dann pausieren.
+  Spielnotiz akzeptiert sowohl „Stop“ als auch „Stopp“.
+  Beim Ausbleiben des Tons den Status oder den Hotkey nutzen.
+  Für ähnliche Wörter wie „Shop“ empfiehlt sich „Ende“ als Stoppwort.
+• Dunkles Bild? Randloses Fenster statt exklusivem Vollbild verwenden
+  und ggf. „Ganzer Monitor“ testen. Geschützte Inhalte und manche
+  Vollbildspiele können schwarz bleiben.
+• Sprachfehler? Namen und Spielbegriffe können falsch erkannt werden.
+  Die WAV-Datei enthält das Original. „Text“ erneut öffnen, um neue
+  Einträge zu sehen. Keine alte Editoransicht über die Datei speichern.
+• Erforderlich sind ein 64-Bit-Windows mit .NET Framework 4.8,
+  ein beschreibbarer App-Ordner und ein kompatibler Mikrofoneingang.

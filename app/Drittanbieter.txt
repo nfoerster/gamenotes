@@ -1,0 +1,49 @@
+Spielnotiz · Komponenten
+
+whisper.cpp b5907, whisper-bin-x64.zip
+https://github.com/ggml-org/whisper.cpp/releases/tag/b5907
+SHA-256 ecca07b277d943e9b9f4712856a144b857271a6b333104e511e1988e80db582b
+MIT-Lizenz in Whisper/whisper-license.txt
+
+OpenAI Whisper Small, mehrsprachig, GGML Q5_1
+https://huggingface.co/ggerganov/whisper.cpp/blob/main/ggml-small-q5_1.bin
+SHA-256 ae85e4a935d7a567bd102fe55afc16bb595bdb618e11b2fc7591bc08120411bb
+MIT-Lizenz in Whisper/openai-license.txt
+
+Separate, optionale Installation für die Auswertung
+Unsloth Studio (Web-Version, GGUF, 2026.12.14)
+https://github.com/unslothai/unsloth
+https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/tree/main/UD-Q3_K_XL
+https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/blob/main/mmproj-F16.gguf
+
+SHA-256 der lokalen Modellteile in Reihenfolge
+8f74f0d5a9dda914c5dc2046249002d529cdbb84155559514921779d68b61810
+419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4
+Bildmodul mmproj-F16.gguf
+3805de49141d2695d7d399ec67766b9f9d9b5f7b00050c1f3e78b3793be77ac6
+
+Ollama
+https://ollama.com/library/qwen4:35b-a3b
+https://ollama.com/library/qwen3.5:9b
+
+Vosk API 0.3.45, Windows x64, Alpha Cephei Inc.
+https://pypi.org/project/vosk/0.3.45/
+https://github.com/alphacep/vosk-api
+Apache License 2.0, siehe Apache-2.0.txt
+libvosk.dll und die mitgelieferten Laufzeitbibliotheken stammen
+unverändert aus vosk-0.3.45-py3-none-win_amd64.whl
+SHA-256 6994ddc68556c7e5730c3b6f6bad13320e3519b13ce3ed2aa25a86724e7c10ac
+
+Deutsches Modell vosk-model-small-de-0.15
+Copyright © 2020 Alpha Cephei Inc
+https://alphacephei.com/vosk/models/vosk-model-small-de-0.15.zip
+Apache License 2.0, siehe vosk-model-small-de-0.15/COPYING
+SHA-256 b7e53c90b1f0a38456f4cd62b366ecd58803cd97cd42b06438e2c131713d5e43
+
+GCC-Laufzeitbibliotheken libgcc_s_seh-1.dll und libstdc++-6.dll
+https://gcc.gnu.org/
+https://www.gnu.org/licenses/gpl-3.0.html
+https://www.gnu.org/licenses/gcc-exception-3.1.html
+
+MinGW-w64 winpthreads (libwinpthread-1.dll)
+https://github.com/mingw-w64/mingw-w64/tree/master/mingw-w64-libraries/winpthreads
