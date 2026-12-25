@@ -1,4 +1,5 @@
 #import <AppKit/AppKit.h>
+#import <AVFoundation/AVFoundation.h>
 #import <Carbon/Carbon.h>
 
 static EventHotKeyRef key;
@@ -26,6 +27,19 @@ void gn_release(void) { if (key) UnregisterEventHotKey(key); key = NULL; }
 
 int gn_allow_screen(void) {
     return CGPreflightScreenCaptureAccess() || CGRequestScreenCaptureAccess();
+}
+
+// Called only on the capture worker, leaving the UI free to handle the permission prompt.
+int gn_allow_mic(void) {
+    AVAuthorizationStatus status = [AVCaptureDevice authorizationStatusForMediaType:AVMediaTypeAudio];
+    if (status != AVAuthorizationStatusNotDetermined) return status == AVAuthorizationStatusAuthorized;
+    dispatch_semaphore_t done = dispatch_semaphore_create(0);
+    __block BOOL granted = NO;
+    [AVCaptureDevice requestAccessForMediaType:AVMediaTypeAudio completionHandler:^(BOOL ok) {
+        granted = ok;
+        dispatch_semaphore_signal(done);
+    }];
+    return dispatch_semaphore_wait(done,dispatch_time(DISPATCH_TIME_NOW,60LL*NSEC_PER_SEC)) == 0 && granted;
 }
 
 int gn_window(char *buf,int size) {

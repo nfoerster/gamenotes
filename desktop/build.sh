@@ -11,7 +11,10 @@ case "$(uname -s)-$(uname -m)" in
   *) echo "Unsupported build host"; exit 1 ;;
 esac
 out="$work/GameNotes"
+publish=()
 if [[ $rid == osx-* ]]; then
+    export MACOSX_DEPLOYMENT_TARGET=14.0
+    publish=(-p:PublishSingleFile=true)
     bundle="$work/GameNotes.app/Contents"
     out="$bundle/MacOS"
     mkdir -p "$bundle/Resources"
@@ -30,12 +33,12 @@ unzip -q "$work/models.zip" 'vosk-model-*/*' 'Whisper/ggml-small-q5_1.bin' -d "$
 (cd "$out" && grep -E '  (vosk-model-|Whisper/ggml-small)' "$root/runtime.sha256" | tr -d '\r' | shasum -a 256 -c -)
 cp app/Whisper/*license.txt "$out/Whisper/"
 cp app/Studio.py app/Apache-2.0.txt app/ThirdParty.txt desktop/README.md "$out/"
-dotnet publish desktop/GameNotes.csproj -c Release -r "$rid" --self-contained true -o "$out"
+dotnet publish desktop/GameNotes.csproj -c Release -r "$rid" --self-contained true "${publish[@]}" -o "$out"
 cc -O2 -fPIC -I"$work" -c desktop/audio.c -o "$work/audio.o"
 if [[ $rid == osx-* ]]; then
     fetch https://files.pythonhosted.org/packages/44/19/5e8299237bc2005c3d155d3b48adba6fd6484465ad5c970302fc1d37947d/vosk-0.3.44-py3-none-macosx_10_6_universal2.whl vosk.whl 029d0b3d6a5cff874c575b8a5814a4cccfb37608cff52e846c02a8c67a882801
     unzip -p "$work/vosk.whl" vosk/libvosk.dyld > "$out/libvosk.dylib"
-    clang -O2 -fobjc-arc -dynamiclib "$work/audio.o" desktop/mac.m -framework AppKit -framework Carbon -framework CoreAudio -framework AudioToolbox -o "$out/libgnplatform.dylib"
+    clang -O2 -fobjc-arc -dynamiclib "$work/audio.o" desktop/mac.m -framework AppKit -framework Carbon -framework AVFoundation -framework CoreAudio -framework AudioToolbox -o "$out/libgnplatform.dylib"
     mkdir "$work/GameNotes.iconset"
     for size in 16 32 128 256 512; do
         for scale in 1 2; do
@@ -58,10 +61,13 @@ cmake --build "$work/whisper" --target whisper-cli --parallel 3
 cp "$work/whisper/bin/whisper-cli" "$out/Whisper/"
 chmod +x "$out/GameNotes" "$out/Whisper/whisper-cli"
 if [[ $rid == osx-* ]]; then
-    codesign --force --sign - "$out/Whisper/whisper-cli"
-    codesign --force --sign - "$out/libgnplatform.dylib"
-    codesign --force --sign - "$out/libvosk.dylib"
-    codesign --force --deep --sign - "$work/GameNotes.app"
+    # Keep data outside Contents/MacOS. Apple treats folders there as nested code.
+    mv "$out/Whisper/whisper-cli" "$out/"
+    mv "$out"/vosk-model-* "$out/Whisper" "$out/Studio.py" "$out"/*.txt "$out/README.md" "$bundle/Resources/"
+    for lib in "$out"/*.dylib "$out/whisper-cli"; do
+        codesign --force --sign - "$lib"
+    done
+    codesign --force --sign - "$work/GameNotes.app"
     codesign --verify --deep --strict "$work/GameNotes.app"
     "$out/GameNotes" --test "$source_dir/samples/jfk.wav"
     "$out/GameNotes" --test-ui

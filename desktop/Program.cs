@@ -16,7 +16,8 @@ sealed class DesktopApp : Application {
     static bool smoke;
     [STAThread]
     public static int Main(string[] args) {
-        Directory.SetCurrentDirectory(AppContext.BaseDirectory);
+        string resources=Path.GetFullPath(Path.Combine(AppContext.BaseDirectory,"../Resources"));
+        Directory.SetCurrentDirectory(Platform.Mac && Directory.Exists(resources)?resources:AppContext.BaseDirectory);
         if (args.Length==2 && args[0]=="--test") return Checks.Run(Path.GetFullPath(args[1]));
         smoke=args.Contains("--test-ui");
         return AppBuilder.Configure<DesktopApp>().UsePlatformDetect().WithInterFont()

@@ -13,6 +13,8 @@ static class Checks {
     }
     static int RunIn(string dir,string sample) {
         Check(Platform.Inputs().Length>0,"audio backend loaded");
+        if (OperatingSystem.IsLinux() && Environment.GetEnvironmentVariable("GN_TEST_AUDIO")=="1")
+            CheckAudio(sample);
         var first=SessionLog.Create(dir,DateTime.Now);
         var second=SessionLog.Create(dir,DateTime.Now);
         using(var model=new Speech("de","feedback","stop")) {
@@ -49,5 +51,28 @@ static class Checks {
             Check(File.Exists(Path.Combine(dir,"display.png")),"X11 capture on virtual display");
         }
         return 0;
+    }
+
+    static void CheckAudio(string sample) {
+        Check(Platform.gn_start(-1,0)==1,"open virtual microphone");
+        try {
+            var start=new System.Diagnostics.ProcessStartInfo("paplay"){UseShellExecute=false};
+            start.ArgumentList.Add("--device=gn_ci");
+            start.ArgumentList.Add(sample);
+            using var player=System.Diagnostics.Process.Start(start);
+            var timer=System.Diagnostics.Stopwatch.StartNew();
+            var pcm=new byte[3200];
+            int blocks=0,peak=0;
+            while(timer.Elapsed.TotalSeconds<16 && blocks<55) {
+                int n=Platform.gn_read(pcm);
+                if(n<0) throw new IOException("Overrun in virtual microphone test.");
+                if(n==0){Thread.Sleep(10);continue;}
+                blocks++;
+                for(int i=0;i<pcm.Length;i+=2)
+                    peak=Math.Max(peak,Math.Abs((int)BitConverter.ToInt16(pcm,i)));
+            }
+            if(!player.HasExited) player.Kill();
+            Check(blocks==55 && peak>100,"virtual input produces non-silent 16 kHz PCM");
+        } finally {Platform.gn_stop();}
     }
 }

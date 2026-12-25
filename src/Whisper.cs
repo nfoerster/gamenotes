@@ -37,6 +37,9 @@ namespace GameNotes {
         public static string Recognize(string wave,string language,string begin,string end) {
             string dir=Path.GetFullPath("Whisper");
             string exe=Path.Combine(dir,Path.DirectorySeparatorChar=='/'?"whisper-cli":"whisper-cli.exe");
+#if NET
+            if(OperatingSystem.IsMacOS()) exe=Path.Combine(AppContext.BaseDirectory,"whisper-cli");
+#endif
             if(!File.Exists(exe) || !File.Exists(Path.Combine(dir,"ggml-small-q5_1.bin"))) return "";
             var info=new ProcessStartInfo(exe,"-m ggml-small-q5_1.bin -l "+language+" -t 4 -bs 1 -bo 1 -nt -ng -np -f \""+Path.GetFullPath(wave)+"\""){
                 WorkingDirectory=dir,UseShellExecute=false,CreateNoWindow=true,

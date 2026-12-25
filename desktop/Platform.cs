@@ -32,6 +32,7 @@ static class Platform {
     [DllImport(Lib)] public static extern void gn_release();
     [DllImport(Lib)] public static extern int gn_pressed();
     [DllImport(Lib)] public static extern int gn_allow_screen();
+    [DllImport(Lib)] static extern int gn_allow_mic();
     [DllImport(Lib)] static extern int gn_window([Out] byte[] title,int size);
     [DllImport(Lib)] static extern int gn_capture(string file,int full,[Out] byte[] title,int size);
 
@@ -75,6 +76,8 @@ static class Platform {
     public static void Listen(SessionLog log, string language, string start, string stop, bool full,
         int input, bool chimes, CancellationToken token, Func<bool> toggle, Action ready,
         Action<int,int> meter, Action<bool,string> state, Action<string> saved) {
+        if (Mac && gn_allow_mic()==0)
+            throw new IOException("Allow GameNotes to use the microphone in System Settings → Privacy & Security.");
         using var speech = new Speech(language,start,stop);
         if (token.IsCancellationRequested) return;
         using var queue = new Transcripts(saved);
