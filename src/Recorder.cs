@@ -17,12 +17,12 @@ namespace Spielnotiz {
         [DllImport("user32",CharSet=CharSet.Unicode)] static extern int GetWindowText(IntPtr h,StringBuilder title,int length);
         public static string Capture(string path,bool monitor) {
             var h=GetForegroundWindow();
-            if(h==IntPtr.Zero) throw new IOException("Kein aktives Fenster");
+            if(h==IntPtr.Zero) throw new IOException("No active window");
             var title=new StringBuilder(240);
             GetWindowText(h,title,title.Capacity);
             Rectangle area=monitor ? Screen.FromHandle(h).Bounds : ClientArea(h);
             if(area.Width<1 || area.Height<1 || GetForegroundWindow()!=h)
-                throw new IOException("Fenster nicht sichtbar oder gewechselt");
+                throw new IOException("Window hidden or focus changed");
             using(var bmp=ReadArea(area)) {
                 bmp.Save(path,ImageFormat.Png);
                 bool dark=true;
@@ -31,15 +31,15 @@ namespace Spielnotiz {
                         var c=bmp.GetPixel(x,y);
                         if(Math.Max(c.R,Math.Max(c.G,c.B))>10) {dark=false;break;}
                     }
-                return (title.Length==0?"Ohne Fenstertitel":title.ToString())+" · "+area.Width+" × "+area.Height+
-                    (dark?" · Bild sehr dunkel, ggf. randlos spielen":"");
+                return (title.Length==0?"Untitled window":title.ToString())+" · "+area.Width+" × "+area.Height+
+                    (dark?" · Image is very dark. Try borderless windowed mode":"");
             }
         }
         internal static Rectangle ClientArea(IntPtr h) {
             Rect r;
             var origin=Point.Empty;
             if(!GetClientRect(h,out r) || !ClientToScreen(h,ref origin))
-                throw new IOException("Fensterbereich nicht verfügbar");
+                throw new IOException("Window area unavailable");
             return Rectangle.Intersect(SystemInformation.VirtualScreen,new Rectangle(origin,new Size(r.right,r.bottom)));
         }
         internal static Bitmap ReadArea(Rectangle area) {
@@ -55,12 +55,12 @@ namespace Spielnotiz {
         public readonly DateTimeOffset Time=DateTimeOffset.Now;
         public readonly List<string> Sentences=new List<string>();
         public readonly string Id;
-        readonly string root,context,wav,png,trigger;
+        readonly string root,context,wav,png,trigger,language;
         readonly FileStream audio;
         readonly bool image;
         public double Seconds {get {return (audio.Length-44)/32000.0;}}
-        public Finding(string folder,string source,Func<string,string> grab) {
-            root=folder; trigger=source;
+        public Finding(string folder,string lang,string source,Func<string,string> grab) {
+            root=folder; language=lang; trigger=source;
             Id=Time.ToString("yyyyMMdd-HHmmss-fff");
             wav="Audio/"+Id+".wav";
             png="Screenshots/"+Id+".png";
@@ -68,7 +68,7 @@ namespace Spielnotiz {
             try { Wave.Header(audio); }
             catch { audio.Dispose();throw; }
             try { context=grab(Path.Combine(root,png));image=true; }
-            catch(Exception e) { context="Screenshot fehlgeschlagen · "+e.Message; }
+            catch(Exception e) { context="Screenshot failed · "+e.Message; }
         }
         public void Add(byte[] chunk) {
             long previous=audio.Length;
@@ -82,33 +82,33 @@ namespace Spielnotiz {
         public string Save(string reason,string begin,string end,Transcripts queue) {
             double length=Seconds;
             using(audio) Wave.Header(audio);
-            Func<string> job=()=>Write(length,reason,trigger=="Sprachbefehl"?begin:null,reason=="Sprachbefehl"?end:null);
+            Func<string> job=()=>Write(length,reason,trigger=="Voice command"?begin:null,reason=="Voice command"?end:null);
             if(queue==null) return job();
             queue.Add(job);
-            return "Gesichert · Whisper transkribiert …";
+            return "Saved · Whisper is transcribing…";
         }
         string Write(double length,string reason,string begin,string end) {
             string note="";
-            try {note=Whisper.Recognize(Path.Combine(root,wav),begin,end);}
+            try {note=Whisper.Recognize(Path.Combine(root,wav),language,begin,end);}
             catch(Exception) { /* Fall back to the streaming transcript. */ }
             bool fallback=string.IsNullOrWhiteSpace(note);
-            if(fallback) note=Sentences.Count==0?"Kein Text erkannt. Bitte den Ton prüfen.":string.Join(" ",Sentences);
+            if(fallback) note=Sentences.Count==0?"No speech detected. Check the audio recording.":string.Join(" ",Sentences);
             string log=Path.Combine(root,"Findings.md");
             var md=new StringBuilder();
             if(!File.Exists(log) || new FileInfo(log).Length==0)
-                md.AppendLine("# Spielnotizen").AppendLine().AppendLine("Automatisch transkribiert. Bei Unklarheiten die WAV-Aufnahme prüfen.").AppendLine();
-            md.AppendLine("## "+Time.ToString("dd.MM.yyyy · HH:mm:ss zzz")+" · "+Id)
-                .AppendLine().AppendLine("- Fenster · "+Escape(context))
-                .AppendLine("- Aufnahme · "+length.ToString("0.0")+" s · "+trigger+" → "+reason)
-                .AppendLine("- Transkript · "+(fallback?"Vosk (Ersatz)":"Whisper Small"))
+                md.AppendLine("# Playtest notes").AppendLine().AppendLine("Automatically transcribed. Check the audio recording if anything is unclear.").AppendLine();
+            md.AppendLine("## "+Time.ToString("yyyy-MM-dd · HH:mm:ss zzz")+" · "+Id)
+                .AppendLine().AppendLine("- Window · "+Escape(context))
+                .AppendLine("- Recording · "+length.ToString("0.0",System.Globalization.CultureInfo.InvariantCulture)+" s · "+trigger+" → "+reason)
+                .AppendLine("- Transcript · "+(fallback?"Vosk (fallback)":"Whisper Small"))
                 .AppendLine("- "+(image?"[Screenshot]("+png+") · ":"")+"[Audio]("+wav+")")
-                .AppendLine().AppendLine("**Beobachtung**").AppendLine().AppendLine(note).AppendLine();
+                .AppendLine().AppendLine("**Observation**").AppendLine().AppendLine(note).AppendLine();
             try { File.AppendAllText(log,md.ToString(),new UTF8Encoding(false)); }
             catch(IOException) {
                 File.WriteAllText(Path.Combine(root,Id+".md"),md.ToString(),new UTF8Encoding(false));
-                throw new IOException("Findings.md gesperrt. Eintrag separat gespeichert unter "+Id+".md");
+                throw new IOException("Findings.md is locked. Saved the note separately as "+Id+".md");
             }
-            return (!image || context.Contains("Bild sehr dunkel")?context+" · ":"")+(fallback?"Vosk · ":"")+note;
+            return (!image || context.Contains("Image is very dark")?context+" · ":"")+(fallback?"Vosk · ":"")+note;
         }
     }
 
@@ -131,7 +131,7 @@ namespace Spielnotiz {
         static string[] Words(string line) {return (line??"").Split(new[]{' '},StringSplitOptions.RemoveEmptyEntries);}
         bool IsStop(string word) {return word==stop || ((stop=="stop" || stop=="stopp") && (word=="stopp" || word=="stop"));}
         void Begin(bool spoken) {
-            current=new Finding(root,spoken?"Sprachbefehl":"Taste",grab);
+            current=new Finding(root,speech.Language,spoken?"Voice command":"Button or shortcut",grab);
             first=spoken;
             if(spoken) foreach(var chunk in tail) current.Add(chunk);
             tail.Clear();
@@ -154,7 +154,7 @@ namespace Spielnotiz {
             if(result.partial!=null) {
                 if(!Recording && Words(result.partial).Contains(start)) Begin(true);
             } else FinishPhrase(result,true);
-            if(Recording && Seconds>=600) Close("Zeitlimit");
+            if(Recording && Seconds>=600) Close("Time limit");
         }
         void FinishPhrase(Speech.Result result,bool commands) {
             var list=result.alternatives;
@@ -172,10 +172,10 @@ namespace Spielnotiz {
             }
             string text=string.Join(" ",words.Skip(from).Take(words.Length-from-(ending?1:0)));
             if(text.Length>0) current.Sentences.Add(char.ToUpper(text[0])+text.Substring(1)+".");
-            if(ending) End("Sprachbefehl");
+            if(ending) End("Voice command");
         }
         public void Toggle() {
-            if(Recording) Close("Taste");
+            if(Recording) Close("Button or shortcut");
             else { speech.Flush();Begin(false); }
         }
         public void Close(string reason) {

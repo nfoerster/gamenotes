@@ -44,10 +44,10 @@ namespace Spielnotiz {
         [DllImport("winmm",CharSet=CharSet.Unicode)] static extern int waveInGetErrorTextW(int err,StringBuilder text,int size);
 
         public static string[] Names() {
-            var names=new List<string>{"Windows-Standardgerät"};
+            var names=new List<string>{"Windows default device"};
             for(uint i=0;i<waveInGetNumDevs();i++) {
                 Caps caps;
-                names.Add(waveInGetDevCapsW(new UIntPtr(i),out caps,Marshal.SizeOf(typeof(Caps)))==0 ? caps.name : "Eingang "+i);
+                names.Add(waveInGetDevCapsW(new UIntPtr(i),out caps,Marshal.SizeOf(typeof(Caps)))==0 ? caps.name : "Input "+i);
             }
             return names.ToArray();
         }
@@ -55,7 +55,7 @@ namespace Spielnotiz {
             if(code==0) return;
             var text=new StringBuilder(256);
             waveInGetErrorTextW(code,text,text.Capacity);
-            throw new IOException("Mikrofon ("+code+") · "+text);
+            throw new IOException("Microphone ("+code+") · "+text);
         }
 
         IntPtr device;
@@ -82,7 +82,7 @@ namespace Spielnotiz {
             IntPtr p=buffers[index];
             var header=(Header)Marshal.PtrToStructure(p,typeof(Header));
             if((header.flags&1)==0) {
-                if(last.ElapsedMilliseconds>4000) throw new IOException("Kein Audiosignal vom Gerät. Bitte Mikrofon prüfen und neu starten.");
+                if(last.ElapsedMilliseconds>4000) throw new IOException("No audio signal. Check your microphone and restart the session.");
                 return null;
             }
             last.Restart();
@@ -120,21 +120,23 @@ namespace Spielnotiz {
         public class Result { public string partial {get;set;} public Alternative[] alternatives {get;set;} }
         readonly JavaScriptSerializer json=new JavaScriptSerializer();
         IntPtr model,engine;
-        public Speech(params string[] keywords) {
+        public readonly string Language;
+        public Speech(string language,params string[] keywords) {
+            Language=language=="de"?"de":"en";
             vosk_set_log_level(-1);
-            model=vosk_model_new("vosk-model-small-de-0.15");
-            if(model==IntPtr.Zero) throw new IOException("Deutsches Sprachmodell fehlt. Bitte vollständigen App-Ordner verwenden.");
+            model=vosk_model_new(Language=="de"?"vosk-model-small-de-0.15":"vosk-model-small-en-us-0.15");
+            if(model==IntPtr.Zero) throw new IOException("Speech model missing. Extract the entire application folder.");
             try {
                 foreach(string word in keywords)
                     if(vosk_model_find_word(model,Encoding.UTF8.GetBytes(word+"\0"))<0)
-                        throw new ArgumentException("„"+word+"“ fehlt im deutschen Wortschatz. Bitte ein anderes Wort wählen.");
+                        throw new ArgumentException("“"+word+"” is missing from this speech model. Choose another word or language.");
                 engine=vosk_recognizer_new(model,16000);
-                if(engine==IntPtr.Zero) throw new IOException("Spracherkennung konnte nicht starten.");
+                if(engine==IntPtr.Zero) throw new IOException("Could not start speech recognition.");
                 vosk_recognizer_set_max_alternatives(engine,5);
             } catch {Dispose();throw;}
         }
         Result Parse(IntPtr ptr) {
-            if(ptr==IntPtr.Zero) throw new IOException("Spracherkennung unterbrochen.");
+            if(ptr==IntPtr.Zero) throw new IOException("Speech recognition interrupted.");
             int length=0;
             while(Marshal.ReadByte(ptr,length)!=0) length++;
             var bytes=new byte[length];
@@ -143,7 +145,7 @@ namespace Spielnotiz {
         }
         public Result Feed(byte[] chunk) {
             int end=vosk_recognizer_accept_waveform(engine,chunk,chunk.Length);
-            if(end<0) throw new IOException("Fehler beim Lesen des Audiosignals.");
+            if(end<0) throw new IOException("Could not read the audio signal.");
             return Parse(end>0 ? vosk_recognizer_result(engine) : vosk_recognizer_partial_result(engine));
         }
         public Result Flush() { return Parse(vosk_recognizer_final_result(engine)); }

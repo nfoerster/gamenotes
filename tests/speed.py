@@ -28,15 +28,15 @@ if __name__ == "__main__":
     try:
         record(load_seconds=round(time.perf_counter()-start,3), vision=backend.supports_images)
         prompts = [
-            "Schreibe eine Anleitung mit 20 konkreten Schritten, um den Transport von Wasser in einem Aufbauspiel zu testen.",
-            "Erstelle eine ausführliche Testliste mit 20 unterschiedlichen Szenarien für eine Lagerverwaltung in einem Strategiespiel.",
-            "Formuliere 20 ausführliche Prüfschritte für ein Spiel mit Förderbändern, Verteilern und einer Werkstatt.",
+            "List 20 concrete steps for testing water transport in a city builder.",
+            "Give 20 detailed test scenarios for warehouse management in a strategy game.",
+            "Write 20 detailed test steps for a game with conveyors, splitters and a workshop.",
         ]
         for n,prompt in enumerate(prompts,1):
             t0=time.perf_counter()
             first=None
             result=""
-            stream=backend.stream([inference.user_turn(prompt)], system_prompt="Antworte auf Deutsch.",
+            stream=backend.stream([inference.user_turn(prompt)], system_prompt="Answer in English.",
                                   temperature=0.1, top_p=None, top_k=None, max_new_tokens=256,
                                   repetition_penalty=None, enable_thinking=False)
             for part in inference.raise_on_streamed_error(stream):
@@ -52,8 +52,8 @@ if __name__ == "__main__":
         image=io.BytesIO()
         with Image.open(root/".build"/"idle.png") as screen:
             screen.convert("RGB").save(image,format="JPEG")
-        data={"system":"Formuliere einen knappen deutschen Issue-Entwurf mit Reproduktion, Ist, Soll und offenen Fragen. Beschreibe auch den Bildbefund. Erfinde keine Details.",
-              "note":"Der Mikrofonpegel bewegt sich beim Sprechen nicht. Ich sehe keine Rückmeldung. Was muss ich prüfen?",
+        data={"system":"Write a short English issue draft covering reproduction, actual and expected results, open questions and screenshot evidence. Do not invent details.",
+              "note":"The microphone level stays flat when I speak. What should I check?",
               "image":base64.b64encode(image.getvalue()).decode()}
         t0=time.perf_counter()
         text=studio["evaluate"](backend,data)

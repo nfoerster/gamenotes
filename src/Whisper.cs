@@ -21,7 +21,7 @@ namespace Spielnotiz {
         void Work() {
             foreach(var job in tasks.GetConsumingEnumerable()) {
                 try {job();}
-                catch(Exception e) {error=e;done("Speicherfehler · "+e.Message);}
+                catch(Exception e) {error=e;done("Save failed · "+e.Message);}
             }
         }
         public void Add(Func<string> job) {tasks.Add(delegate {done(job());});}
@@ -34,11 +34,11 @@ namespace Spielnotiz {
     }
 
     static class Whisper {
-        public static string Recognize(string wave,string begin,string end) {
+        public static string Recognize(string wave,string language,string begin,string end) {
             string dir=Path.GetFullPath("Whisper");
             string exe=Path.Combine(dir,"whisper-cli.exe");
             if(!File.Exists(exe) || !File.Exists(Path.Combine(dir,"ggml-small-q5_1.bin"))) return "";
-            var info=new ProcessStartInfo(exe,"-m ggml-small-q5_1.bin -l de -t 4 -bs 1 -bo 1 -nt -ng -np -f \""+Path.GetFullPath(wave)+"\""){
+            var info=new ProcessStartInfo(exe,"-m ggml-small-q5_1.bin -l "+language+" -t 4 -bs 1 -bo 1 -nt -ng -np -f \""+Path.GetFullPath(wave)+"\""){
                 WorkingDirectory=dir,UseShellExecute=false,CreateNoWindow=true,
                 RedirectStandardOutput=true,StandardOutputEncoding=Encoding.UTF8,RedirectStandardError=true
             };

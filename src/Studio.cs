@@ -15,7 +15,7 @@ namespace Spielnotiz {
             string python=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
                 @".unsloth\studio\unsloth_studio\Scripts\python.exe");
             if(!File.Exists(python) || !File.Exists("Studio.py"))
-                throw new IOException("Unsloth Studio oder Studio.py fehlt. Siehe Anleitung.txt.");
+                throw new IOException("Unsloth Studio or Studio.py is missing. See Guide.txt.");
             var info=new ProcessStartInfo(python,"-I -X utf8 -u Studio.py"){
                 UseShellExecute=false,CreateNoWindow=true,RedirectStandardInput=true,
                 RedirectStandardOutput=true,StandardOutputEncoding=Encoding.UTF8,RedirectStandardError=true
@@ -34,14 +34,14 @@ namespace Spielnotiz {
                 var next=process.StandardOutput.ReadLineAsync();
                 while(!next.Wait(200)) {
                     cancel.ThrowIfCancellationRequested();
-                    if(timer.Elapsed.TotalMinutes>10) throw new TimeoutException("Unsloth Studio antwortet nicht.");
+                    if(timer.Elapsed.TotalMinutes>10) throw new TimeoutException("Unsloth Studio is not responding.");
                 }
                 string line=next.Result;
-                if(line==null) throw new IOException("Unsloth Studio wurde beendet. Speicher und Modellordner prüfen.");
+                if(line==null) throw new IOException("Unsloth Studio stopped. Check available memory and the model folder.");
                 if(!line.StartsWith("SPIELNOTIZ ",StringComparison.Ordinal)) continue;
                 var reply=json.Deserialize<Reply>(line.Substring("SPIELNOTIZ ".Length));
                 if(!string.IsNullOrEmpty(reply.error)) throw new IOException("Unsloth · "+reply.error);
-                if(string.IsNullOrWhiteSpace(reply.text)) throw new IOException("Unsloth hat keinen Text geliefert.");
+                if(string.IsNullOrWhiteSpace(reply.text)) throw new IOException("Unsloth returned no text.");
                 return reply.text;
             }
         }

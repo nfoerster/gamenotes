@@ -20,7 +20,7 @@ namespace Spielnotiz {
             Application.SetCompatibleTextRenderingDefault(false);
             bool owner;
             using(var mutex=new Mutex(true,@"Local\SpielnotizDesktop_V1",out owner)) {
-                if(!owner) { MessageBox.Show("Spielnotiz läuft bereits. Öffne das Symbol neben der Uhr. Für ein Update dort „Beenden“ wählen und danach die App neu starten.","Spielnotiz"); return; }
+                if(!owner) { MessageBox.Show("Spielnotiz is already running. Click the tray icon to open it. To update, select Exit in the tray menu and restart the app.","Spielnotiz"); return; }
                 Application.Run(new Dashboard());
             }
         }
@@ -49,7 +49,7 @@ namespace Spielnotiz {
         static readonly Color Ink=C("F1F6FA"),Dim=C("ABC0CD"),Mint=C("66E5C0"),Coral=C("FF947D"),
             Base=C("0F1722"),Card=C("192635"),Field=C("263748");
         readonly string Folder;
-        const string Settings="Einstellungen.txt";
+        const string Settings="Settings.txt";
         readonly NotifyIcon tray=new NotifyIcon();
         readonly System.Windows.Forms.Timer clock=new System.Windows.Forms.Timer{Interval=100};
         readonly Icon readyIcon=MakeIcon(Mint),recIcon=MakeIcon(Coral),offIcon=MakeIcon(Dim);
@@ -59,7 +59,7 @@ namespace Spielnotiz {
         SessionLog selected;
         CancellationTokenSource analysis;
         readonly TextBox begin,end;
-        readonly ComboBox input,area;
+        readonly ComboBox input,area,language;
         readonly CheckBox sound;
         readonly Meter meter;
         readonly ToolStripMenuItem trayPower;
@@ -124,7 +124,7 @@ namespace Spielnotiz {
             e.Graphics.ResetTransform();
         }
         public Dashboard(bool preview=false,string logFolder=null) {
-            Folder=logFolder??Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"Protokoll");
+            Folder=logFolder??Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"Sessions");
             AutoScaleMode=AutoScaleMode.None;
             Font=Face(15);
             BackColor=Base; ForeColor=Ink; Icon=readyIcon;
@@ -135,41 +135,43 @@ namespace Spielnotiz {
             StartPosition=FormStartPosition.CenterScreen;
             Place(new PictureBox{Image=readyIcon.ToBitmap(),SizeMode=PictureBoxSizeMode.Zoom},25,21,35,35);
             Caption("Spielnotiz",69,16,215,42,25,Ink,true);
-            Caption("WHISPER   /   LOKAL",350,21,195,32,13,Mint,true).TextAlign=ContentAlignment.MiddleRight;
-            status=Caption("Mikrofon aus",43,83,345,40,24,Ink,true,Card);
+            Caption("WHISPER   /   LOCAL",350,21,195,32,13,Mint,true).TextAlign=ContentAlignment.MiddleRight;
+            status=Caption("Microphone off",43,83,345,40,24,Ink,true,Card);
             stamp=Caption("00:00",400,85,128,36,22,Dim,true,Card);
             stamp.TextAlign=ContentAlignment.MiddleRight;
-            hint=Caption("Starte die Sitzung und wechsle dann ins Spiel.",44,121,480,49,15,Dim,false,Card);
+            hint=Caption("Start a session, then switch to your game.",44,121,480,49,15,Dim,false,Card);
             meter=Place(new Meter{Accent=Mint,BackColor=Card},48,179,476,10);
-            power=ActionButton("Sitzung starten",26,224,253,48,Power);
-            manual=ActionButton("Aufnahme starten",291,224,255,48,RequestToggle);
-            Caption("STARTWORT",24,293,155,26,12,Dim,true);
-            Caption("STOPPWORT",195,293,155,26,12,Dim,true);
+            power=ActionButton("Start session",26,224,253,48,Power);
+            manual=ActionButton("Start recording",291,224,255,48,RequestToggle);
+            Caption("START WORD",24,293,155,26,12,Dim,true);
+            Caption("STOP WORD",195,293,155,26,12,Dim,true);
             Caption("SCREENSHOT",368,293,180,26,12,Dim,true);
             begin=Keyword("Feedback",26);
             end=Keyword("Stop",198);
-            area=Pick(new[]{"Aktives Fenster","Ganzer Monitor"},370,328,176);
-            Caption("MIKROFON",24,370,270,24,12,Dim,true);
-            input=Pick(Microphone.Names(),26,399,328);
-            sound=Place(new CheckBox{Text=" Signaltöne",Font=Face(15),Checked=true,ForeColor=Ink,FlatStyle=FlatStyle.Flat},371,395,174,32);
-            keys=Caption("Strg + Umschalt + F9   ·   Aufnahme im Spiel umschalten",24,433,520,31,14,Dim);
+            area=Pick(new[]{"Active window","Full monitor"},370,328,176);
+            Caption("MICROPHONE",24,370,245,24,12,Dim,true);
+            input=Pick(Microphone.Names(),26,399,245);
+            Caption("SPEECH LANGUAGE",285,370,125,24,12,Dim,true);
+            language=Pick(new[]{"English","German"},287,399,128);
+            sound=Place(new CheckBox{Text=" Chimes",Font=Face(15),Checked=true,ForeColor=Ink,FlatStyle=FlatStyle.Flat},433,395,113,32);
+            keys=Caption("Ctrl + Shift + F9   ·   Start or stop recording in game",24,433,520,31,14,Dim);
             Place(new Panel{BackColor=Field},26,475,520,1);
-            count=Caption("PROTOKOLL",24,487,290,25,12,Mint,true);
-            last=Caption("Noch kein Eintrag",24,511,306,30,14,Dim);
-            sessions=Pick(new[]{"Keine Sitzung"},26,513,292);
+            count=Caption("SESSION LOG",24,487,290,25,12,Mint,true);
+            last=Caption("No notes yet",24,511,306,30,14,Dim);
+            sessions=Pick(new[]{"No sessions"},26,513,292);
             sessions.SelectedIndexChanged+=delegate { SelectLog(sessions.SelectedItem as SessionLog); };
-            open=ActionButton("Text",337,495,87,42,OpenText);
-            ActionButton("Ordner",435,495,111,42,delegate {Open(selected==null?Folder:selected.Folder);});
+            open=ActionButton("Notes",337,495,87,42,OpenText);
+            ActionButton("Folder",435,495,111,42,delegate {Open(selected==null?Folder:selected.Folder);});
             Place(new Panel{BackColor=Field},26,556,520,1);
-            Caption("ISSUE-ENTWÜRFE   /   NACH DER SITZUNG",24,564,515,26,12,Mint,true);
+            Caption("ISSUE DRAFTS   /   AFTER YOUR SESSION",24,564,515,26,12,Mint,true);
             model=Pick(new[]{"Unsloth · Qwen 4","Ollama · Qwen 4","Ollama · Qwen 3.5 9B"},26,603,225);
-            drafts=ActionButton("Entwürfe erstellen",265,594,281,42,Analyze);
+            drafts=ActionButton("Create drafts",265,594,281,42,Analyze);
             LoadPrefs();
             var menu=new ContextMenuStrip();
-            menu.Items.Add("Spielnotiz öffnen",null,delegate {Restore();});
-            trayPower=(ToolStripMenuItem)menu.Items.Add("Sitzung starten",null,delegate { Power(); });
-            menu.Items.Add("Protokollordner",null,delegate {Open(Folder);});
-            menu.Items.Add("Beenden",null,delegate {Close();});
+            menu.Items.Add("Open Spielnotiz",null,delegate {Restore();});
+            trayPower=(ToolStripMenuItem)menu.Items.Add("Start session",null,delegate { Power(); });
+            menu.Items.Add("Open sessions folder",null,delegate {Open(Folder);});
+            menu.Items.Add("Exit",null,delegate {Close();});
             tray.ContextMenuStrip=menu;
             tray.MouseClick+=delegate(object sender,MouseEventArgs e) {if(e.Button==MouseButtons.Left) Restore();};
             tray.Visible=!preview;
@@ -195,9 +197,11 @@ namespace Spielnotiz {
         }
         void LoadPrefs() {
             try {
-                if(!File.Exists(Settings)) return;
-                var p=File.ReadAllLines(Settings);
-                if(p.Length!=5) return;
+                string path=File.Exists(Settings)?Settings:"Einstellungen.txt";
+                if(!File.Exists(path)) return;
+                var p=File.ReadAllLines(path);
+                if(p.Length!=5 && p.Length!=6) return;
+                language.SelectedIndex=p.Length==6 && p[5]=="de"?1:0;
                 begin.Text=p[0];end.Text=p[1];
                 area.SelectedIndex=p[2]=="1"?1:0;
                 input.SelectedIndex=Math.Max(0,input.Items.IndexOf(p[3]));
@@ -208,20 +212,20 @@ namespace Spielnotiz {
             selected=log;
             open.Enabled=log!=null && File.Exists(log.FileName);
             drafts.Enabled=false;
-            count.Text="PROTOKOLL";
+            count.Text="SESSION LOG";
             if(!open.Enabled) return;
             try {
                 int n=log.Count();
-                count.Text="PROTOKOLL   /   "+n+(n==1?" NOTIZ":" NOTIZEN");
+                count.Text="SESSION LOG   /   "+n+(n==1?" NOTE":" NOTES");
                 drafts.Enabled=n>0;
-            } catch(IOException) {count.Text="PROTOKOLL GESPERRT";}
-            catch(UnauthorizedAccessException) {count.Text="KEIN LESEZUGRIFF";}
+            } catch(IOException) {count.Text="LOG LOCKED";}
+            catch(UnauthorizedAccessException) {count.Text="ACCESS DENIED";}
         }
         void RefreshLogs() {
             string preferred=selected==null?null:selected.Folder;
-            var logs=SessionLog.List(Folder);
+            var logs=SessionLog.List(Folder,Path.Combine(Path.GetDirectoryName(Folder),"Protokoll"));
             sessions.Items.Clear();
-            if(logs.Length==0) sessions.Items.Add("Keine Sitzung");
+            if(logs.Length==0) sessions.Items.Add("No sessions");
             else sessions.Items.AddRange(logs);
             sessions.SelectedIndex=Math.Max(0,Array.FindIndex(logs,log=>log.Folder==preferred));
             sessions.Enabled=logs.Length>0;
@@ -245,24 +249,24 @@ namespace Spielnotiz {
             analysis=new CancellationTokenSource();
             var client=new Qwen(name,analysis.Token);
             power.Enabled=trayPower.Enabled=model.Enabled=sessions.Enabled=false;
-            drafts.Text="Abbrechen";
-            Display("Lokale Auswertung",Mint,offIcon,"Lade Qwen …");
+            drafts.Text="Cancel";
+            Display("Local analysis",Mint,offIcon,"Loading Qwen…");
             string result=null,error=null;
             try {
                 result=await System.Threading.Tasks.Task.Run(()=>client.Run(folder,
                     message=>BeginInvoke(new Action(delegate {hint.Text=message;last.Text=message;}))));
-            } catch(OperationCanceledException) {last.Text="Auswertung abgebrochen.";}
-            catch(Exception e) {error=e.Message;last.Text="Auswertung fehlgeschlagen.";}
+            } catch(OperationCanceledException) {last.Text="Analysis canceled.";}
+            catch(Exception e) {error=e.Message;last.Text="Analysis failed.";}
             finally {
                 analysis.Dispose();analysis=null;
                 model.Enabled=true;
-                drafts.Text="Entwürfe erstellen";
+                drafts.Text="Create drafts";
                 Idle(null);
             }
             if(closing) return;
             if(error!=null) MessageBox.Show(this,error+(name!=Qwen.Compact?
-                "\r\n\r\nBei Speicherproblemen das Spiel schließen oder Ollama · Qwen 3.5 9B wählen. Gespeicherte Notizen bleiben erhalten.":""),
-                "Lokale Auswertung",MessageBoxButtons.OK,MessageBoxIcon.Warning);
+                "\r\n\r\nIf memory is low, close the game or select Ollama · Qwen 3.5 9B. Your notes are safe.":""),
+                "Local analysis",MessageBoxButtons.OK,MessageBoxIcon.Warning);
             else if(result!=null) Open(result);
         }
         void Restore() {WindowState=FormWindowState.Normal;Show();Activate();}
@@ -276,7 +280,7 @@ namespace Spielnotiz {
             tray.Icon=icon;tray.Text="Spielnotiz · "+text;
         }
         void Options(bool enabled) {
-            foreach(Control c in new Control[]{begin,end,area,input,sound}) {
+            foreach(Control c in new Control[]{begin,end,area,input,language,sound}) {
                 c.Enabled=enabled;
                 c.BackColor=enabled?(c==sound?Base:Field):Dim;
             }
@@ -286,7 +290,7 @@ namespace Spielnotiz {
             if(registered) UnregisterHotKey(Handle,1);
             registered=false;recording=false;worker=null;level=0;
             Options(true);
-            manual.Enabled=false;manual.Text="Aufnahme starten";
+            manual.Enabled=false;manual.Text="Start recording";
             power.Enabled=trayPower.Enabled=true;
             last.Visible=false;
             sessions.Visible=true;
@@ -294,26 +298,26 @@ namespace Spielnotiz {
             catch(IOException e) {error=error??e.Message;}
             catch(UnauthorizedAccessException e) {error=error??e.Message;}
             power.BackColor=Mint;power.ForeColor=Base;
-            power.Text=trayPower.Text="Sitzung starten";
-            keys.Text="Strg + Umschalt + F9   ·   Aufnahme im Spiel umschalten";
-            Display(error==null?"Mikrofon aus":"Sitzung inaktiv",error==null?Ink:Coral,offIcon,
-                error??"Starte die Sitzung und wechsle dann ins Spiel.");
+            power.Text=trayPower.Text="Start session";
+            keys.Text="Ctrl + Shift + F9   ·   Start or stop recording in game";
+            Display(error==null?"Microphone off":"Session inactive",error==null?Ink:Coral,offIcon,
+                error??"Start a session, then switch to your game.");
             if(error!=null && !Visible && !closing) tray.ShowBalloonTip(7000,"Spielnotiz",error,ToolTipIcon.Error);
             if(closing) Close();
         }
         void Ready() {
             if(cancel) return;
-            manual.Enabled=true;manual.Text="Aufnahme starten";
+            manual.Enabled=true;manual.Text="Start recording";
             manual.BackColor=Field;manual.ForeColor=Ink;
-            Display("Hört zu",Mint,readyIcon,"Sag „"+begin.Text+"“, warte kurz und beschreibe den Fund. Sag zum Speichern „"+end.Text+"“ und mach eine Pause.");
+            Display("Listening",Mint,readyIcon,"Say “"+begin.Text+"”, wait for the chime, then describe what happened. Say “"+end.Text+"” and pause to save.");
         }
         void Changed(bool active,string note) {
             recording=active;
             if(active) {
-                manual.Text="Aufnahme speichern";manual.BackColor=Coral;manual.ForeColor=Base;
-                Display("Nimmt auf",Coral,recIcon,"Sag „"+end.Text+"“ und mach eine kurze Pause, um die Notiz zu speichern.");
+                manual.Text="Save recording";manual.BackColor=Coral;manual.ForeColor=Base;
+                Display("Recording",Coral,recIcon,"Say “"+end.Text+"” and pause briefly to save your note.");
             } else {
-                count.Text="DIESE SITZUNG   /   "+(++total)+(total==1?" NOTIZ":" NOTIZEN");
+                count.Text="THIS SESSION   /   "+(++total)+(total==1?" NOTE":" NOTES");
                 last.Text=note;
                 Ready();
             }
@@ -329,43 +333,44 @@ namespace Spielnotiz {
             if(worker!=null) {
                 cancel=true;
                 power.Enabled=trayPower.Enabled=manual.Enabled=false;
-                status.Text="Beendet Sitzung …";
-                hint.Text="Noch ausstehende Transkripte werden gespeichert.";
+                status.Text="Ending session…";
+                hint.Text="Saving pending transcripts.";
                 return;
             }
             string a=Normal(begin.Text),b=Normal(end.Text);
             if(!Regex.IsMatch(a,"^[a-zäöüß]+$") || !Regex.IsMatch(b,"^[a-zäöüß]+$") || a==b ||
                 ((a=="stop" || a=="stopp") && (b=="stop" || b=="stopp"))) {
-                Idle("Bitte zwei unterschiedliche Einzelwörter eingeben.");return;
+                Idle("Enter two different single words.");return;
             }
             int mic=input.SelectedIndex-1;
+            string lang=language.SelectedIndex==1?"de":"en";
             bool monitor=area.SelectedIndex==1,tones=sound.Checked;
             try {
                 Directory.CreateDirectory(Folder);
-                File.WriteAllLines(Settings,new[]{begin.Text.Trim(),end.Text.Trim(),area.SelectedIndex.ToString(),input.Text,tones?"1":"0"});
+                File.WriteAllLines(Settings,new[]{begin.Text.Trim(),end.Text.Trim(),area.SelectedIndex.ToString(),input.Text,tones?"1":"0",lang});
             } catch(Exception e) {Idle(e.Message);return;}
             Options(false);
             drafts.Enabled=open.Enabled=sessions.Visible=false;
             last.Visible=true;
-            last.Text="Sitzung wird vorbereitet …";
+            last.Text="Preparing session…";
             total=toggle=elapsed=0; cancel=false;
-            count.Text="PROTOKOLL";
-            power.Text=trayPower.Text="Sitzung beenden";
+            count.Text="SESSION LOG";
+            power.Text=trayPower.Text="End session";
             power.BackColor=Field;power.ForeColor=Ink;
-            Display("Lädt Sprachmodell …",Dim,offIcon,"Das Mikrofon wird vorbereitet.");
+            Display("Loading speech model…",Dim,offIcon,"Preparing the microphone.");
             registered=RegisterHotKey(Handle,1,0x4006,(uint)Keys.F9);
-            if(!registered) keys.Text="Hotkey belegt · Sprachsteuerung bleibt verfügbar";
-            worker=new Thread(new ThreadStart(delegate { Listen(a,b,mic,monitor,tones); }));
+            if(!registered) keys.Text="Shortcut in use · Voice commands are still available";
+            worker=new Thread(new ThreadStart(delegate { Listen(a,b,mic,monitor,tones,lang); }));
             worker.IsBackground=true;worker.Start();
         }
-        void Listen(string a,string b,int mic,bool monitor,bool tones) {
+        void Listen(string a,string b,int mic,bool monitor,bool tones,string lang) {
             string error=null;
             try {
                 using(var transcripts=new Transcripts(note=>BeginInvoke(new Action(delegate {
                     last.Text=note;
                     open.Enabled=selected!=null && File.Exists(selected.FileName);
                 }))))
-                using(var speech=new Speech(a,b))
+                using(var speech=new Speech(lang,a,b))
                 using(var source=new Microphone(mic)) {
                     var session=SessionLog.Create(Folder,DateTime.Now);
                     var recorder=new Recorder(speech,session,a,b,path=>ScreenGrab.Capture(path,monitor),
@@ -391,7 +396,7 @@ namespace Spielnotiz {
                             recorder.Feed(data);
                             elapsed=(int)recorder.Seconds;
                         }
-                    } finally {recorder.Close(cancel?"Sitzungsende":"Unterbrechung");}
+                    } finally {recorder.Close(cancel?"Session ended":"Interrupted");}
                 }
             } catch(Exception e) {error=e.Message;if(tones) Play(fault);}
             BeginInvoke(new Action(delegate {Idle(error);}));

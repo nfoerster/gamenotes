@@ -1,36 +1,36 @@
 # Spielnotiz
 
-Spielnotiz hält Beobachtungen beim Spielen fest. Sag **„Feedback“**, beschreibe den Fund und sag **„Stop“**. Die Windows-App speichert einen Screenshot vom Beginn der Aufnahme, den Ton und ein deutsches Transkript in einem eigenen Ordner für jede Sitzung.
+Record playtest feedback without leaving your game. Say **“Feedback”** to capture the active window and start recording. Describe what happened, say **“Stop”**, then pause. Spielnotiz saves a screenshot, audio and a transcript in a Markdown log.
 
-**[Windows x64 herunterladen](https://github.com/nfoerster/spielnotiz/releases/latest/download/Spielnotiz-Windows-x64.zip)** · [Alle Releases und Prüfsummen](https://github.com/nfoerster/spielnotiz/releases) · [Anleitung](app/Anleitung.txt)
+**[Download for Windows x64](https://github.com/nfoerster/spielnotiz/releases/latest/download/Spielnotiz-Windows-x64.zip)** · [Releases and checksums](https://github.com/nfoerster/spielnotiz/releases) · [User guide](app/Guide.txt)
 
-## Erste Sitzung
+## First session
 
-1. Entpacke die komplette ZIP in einen beschreibbaren Ordner. Starte `Spielnotiz.exe`. Du brauchst Windows x64, .NET Framework 4.8 und ein Mikrofon.
-2. Wähle dein Mikrofon und den Bildausschnitt. Klicke **Sitzung starten** und wechsle ins Spiel.
-3. Sag **„Feedback“**, warte auf den Signalton und beschreibe den Fund. Sag zum Speichern **„Stop“** und mach eine kurze Pause. Alternativ schaltet **Strg + Umschalt + F9** die Aufnahme um.
-4. Wähle **Sitzung beenden** und warte, bis die Transkription abgeschlossen ist. Öffne das Protokoll mit **Text** oder den Sitzungsordner mit **Ordner**.
+1. Extract the full ZIP to a writable folder and run `Spielnotiz.exe`. You need 64-bit Windows, .NET Framework 4.8 and a microphone. The executable is unsigned.
+2. Select your microphone, spoken language (**English** or **German**) and capture area. Click **Start session**, then switch to your game.
+3. Say **“Feedback”**, wait for the chime and describe the problem. Say **“Stop”** and pause briefly to save. You can also press **Ctrl + Shift + F9** to start or stop recording.
+4. Choose **End session** and wait for pending transcripts. Click **Notes** to open the log or **Folder** to see all files in that session.
 
 ```text
-Protokoll/
-└── Sitzung_2026-12-24_15-30-00/
+Sessions/
+└── Session_2026-12-24_15-30-00/
     ├── Findings.md
     ├── Screenshots/
     ├── Audio/
-    └── Entwuerfe/     (optional)
+    └── Drafts/         (optional)
 ```
 
-Die Links in der Markdown-Datei sind relativ. Zum Archivieren kannst du den ganzen Sitzungsordner verschieben. Vor einem Update sichere `Protokoll` und `Einstellungen.txt`.
+The Markdown links are relative. Move the entire session folder to keep them working. Back up your sessions and settings before updating. See the [upgrade instructions](app/Guide.txt) for older versions.
 
-## Lokale Verarbeitung
+## Local processing
 
-Vosk erkennt Sprachbefehle. Whisper Small transkribiert die Aufnahmen im Hintergrund. Beides ist im Windows-Paket enthalten und funktioniert offline. Für optionale Issue-Entwürfe kannst du ein separat installiertes lokales Qwen-Modell über Unsloth Studio oder Ollama verwenden. Spielnotiz veröffentlicht keine Issues.
+Vosk listens for commands and Whisper Small transcribes recordings in the background. Both ship with the Windows download and work offline. Notes keep the language you speak. Optional **English issue drafts** use a separate local Qwen installation through Unsloth Studio or Ollama. Spielnotiz never posts issues to GitHub.
 
-Während einer Sitzung hört die App auf das Startwort. Auch fremde Stimmen können die Aufnahme auslösen. Screenshots können andere Fenster enthalten. Prüfe Bild, Ton und Text vor der Weitergabe.
+During a session, voices from your speakers or voice chat can trigger a recording. Screenshots may include other windows. Review the audio, images and text before sharing them.
 
-## Aus dem Quellcode bauen
+## Build from source
 
-Auf Windows x64 mit Windows PowerShell, .NET Framework 4.8, `curl.exe` und `tar.exe` im Projektordner ausführen.
+Use Windows PowerShell with .NET Framework 4.8, `curl.exe` and `tar.exe`. From the project root, run
 
 ```powershell
 .\restore.ps1
@@ -38,8 +38,8 @@ Auf Windows x64 mit Windows PowerShell, .NET Framework 4.8, `curl.exe` und `tar.
 .\app\Spielnotiz.exe
 ```
 
-`restore.ps1` lädt Vosk, das deutsche Sprachmodell, whisper.cpp und Whisper Small herunter und prüft die SHA-256-Werte. Die Downloads bleiben unter `.build` zwischengespeichert. Quelldateien liegen unter `src`, die ausführbare App und Hilfsskripte unter `app`.
+The restore script downloads Vosk, the English and German speech models, whisper.cpp and Whisper Small. It verifies SHA-256 checksums and caches downloads under `.build`. The C# sources are in `src`. The executable and local helper scripts live in `app`.
 
-Für Tests und ein eigenes Windows-Paket die App schließen und `.\build.ps1 -Test -Package` ausführen. Die Tests verwenden eine installierte deutsche Windows-Sprachsynthesestimme und ein ausgeblendetes Testfenster. Die ZIP und ihre Prüfsumme entstehen im Projektordner.
+For tests and a portable ZIP, close the app and run `.\build.ps1 -Test -Package`. Tests use installed US English and German Windows speech synthesis voices and a hidden test window. The ZIP and checksum appear in the project root. Only named runtime and documentation files are packaged.
 
-Die [Komponentenübersicht](app/Drittanbieter.txt) nennt die Bezugsquellen und Lizenzen der Drittanbieter. Die optionalen Qwen-Modelle sind separat erhältlich.
+See [third-party components](app/ThirdParty.txt) for sources and licenses. Optional Qwen models are separate.

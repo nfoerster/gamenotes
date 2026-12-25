@@ -35,7 +35,7 @@ class Suite {
             using(var g=Graphics.FromImage(b)) g.Clear(Color.SeaGreen);
             b.Save(path,System.Drawing.Imaging.ImageFormat.Png);
         }
-        return "Testfenster";
+        return "Test window";
     }
     static void Changed(bool active,string note) {
         if(active) starts++;
@@ -105,7 +105,8 @@ class Suite {
                     window.Show();
                     Application.DoEvents();
                     var picker=window.Controls.OfType<ComboBox>().Single(c=>c.SelectedItem is SessionLog);
-                    var drafts=window.Controls.OfType<Button>().Single(c=>c.Text=="Entwürfe erstellen");
+                    Check(window.Controls.OfType<ComboBox>().Any(c=>c.Text=="English"),"English by default");
+                    var drafts=window.Controls.OfType<Button>().Single(c=>c.Text=="Create drafts");
                     Check(((SessionLog)picker.SelectedItem).Folder==latest.Folder && !drafts.Enabled,"newest session selected, no drafts for empty log");
                     picker.SelectedIndex=1;
                     Check(((SessionLog)picker.SelectedItem).Folder==previous.Folder && drafts.Enabled,"select previous session for drafts");
@@ -126,7 +127,18 @@ class Suite {
                 Console.WriteLine("UI OK");
                 return 0;
             }
-            using(var speech=new Speech("feedback","stop","notiz","ende")) {
+            using(var english=new Speech("en","feedback","stop")) {
+                var log=SessionLog.Create(Path.Combine(root,"English"),DateTime.Now);
+                var recorder=new Recorder(english,log,"feedback","stop",Capture,delegate {});
+                Say(recorder,9);
+                Check(recorder.Recording,"English start command");
+                Say(recorder,10,11);
+                Check(!recorder.Recording && log.Count()==1,"English stop command");
+                string note=File.ReadAllText(log.FileName);
+                Check(note.Contains("Whisper Small") && note.Contains("**Observation**") &&
+                    note.ToLowerInvariant().Contains("screen") && !Regex.IsMatch(note,@"(?i)\b(feedback|stop)\b"),"English transcription and command removal");
+            }
+            using(var speech=new Speech("de","feedback","stop","notiz","ende")) {
                 string parent=root;
                 var start=new DateTime(2026,12,24,15,30,0);
                 var session=SessionLog.Create(parent,start);
@@ -155,7 +167,7 @@ class Suite {
                 recorder=new Recorder(speech,session,"notiz","ende",path=>{throw new IOException("Synthetic failure");},Changed,queue);
                 recorder.Toggle();
                 Say(recorder,5);
-                recorder.Close("Sitzungsende");
+                recorder.Close("Session ended");
                 Check(saves==5 && !recorder.Recording,"close while recording");
                 }
                 Check(written==5,"drain background queue");
@@ -179,6 +191,15 @@ class Suite {
                 Check(Qwen.MediaLink(parent,legacy,id,true)=="Medien/"+id+".png" &&
                     Qwen.MediaLink(parent,legacy,id,false)==null,"legacy screenshot and missing audio");
                 Check(SessionLog.List(parent).Select(s=>s.Folder).SequenceEqual(new[]{next.Folder,root,parent}),"reopen newest first with legacy last");
+                var legacyRoot=Path.Combine(parent,"Protokoll");
+                var oldSession=Path.Combine(legacyRoot,"Sitzung_2026-12-23_09-30-00");
+                Directory.CreateDirectory(oldSession);
+                File.WriteAllText(Path.Combine(oldSession,"Findings.md"),legacy);
+                File.WriteAllText(Path.Combine(legacyRoot,"Findings.md"),legacy);
+                var combined=SessionLog.List(parent,legacyRoot);
+                Check(combined.Length==5 && combined[0].Folder==next.Folder &&
+                    combined[2].Folder==oldSession && combined[2].ToString().StartsWith("Session ") &&
+                    combined[4].Folder==legacyRoot,"English session picker includes previous app layouts");
                 Check(Regex.Matches(log,"Whisper Small").Count==5,"Whisper transcripts");
                 log=log.ToLowerInvariant();
                 Check(log.Contains("synthetic failure") && log.Contains("lager") && log.Contains("bildschirm") && log.Contains("wasser"),"text and screenshot failure");

@@ -10,4 +10,11 @@ $s.SetOutputToWaveFile((Join-Path $PWD (".build\speech"+$i+".wav")),$f)
 $s.Speak($_)
 $s.SetOutputToNull()
 $i++ }
+$s.SelectVoiceByHints([System.Speech.Synthesis.VoiceGender]::Female,[System.Speech.Synthesis.VoiceAge]::Adult,0,[cultureinfo]'en-US')
+@("Feedback","When I click the button the screen turns black","Stop") | ForEach-Object -Begin {$i=9} -Process {
+    $s.SetOutputToWaveFile((Join-Path $PWD (".build\speech"+$i+".wav")),$f)
+    $s.Speak($_)
+    $s.SetOutputToNull()
+    $i++
+}
 $s.Dispose()

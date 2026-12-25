@@ -1,0 +1,132 @@
+SPIELNOTIZ   /   Playtest notes for Windows
+
+Getting started
+
+1. Extract the full Windows x64 ZIP to a writable folder. Keep the DLLs,
+   model folders and helper scripts next to Spielnotiz.exe. Start the EXE.
+2. Choose a microphone and the language you speak under Speech. English
+   is the default. Select German for German commands and dictation.
+   The interface and issue drafts stay in English.
+3. Choose Active window or Full monitor. Click Start session and check
+   the microphone meter. Minimize the app and return to the game.
+4. Say "Feedback". Spielnotiz takes the screenshot as soon as it hears
+   the start word. Wait for the rising chime before describing the issue.
+5. Say "Stop" and pause. The falling chime confirms that recording has
+   ended. You can start another note while Whisper finishes the transcript.
+6. Click the tray icon and choose End session. Wait for Microphone off
+   before moving any files. Closing the app saves an active recording
+   and finishes pending transcripts.
+
+Example
+
+    "Feedback"   [chime]
+    "I open the warehouse and press Sort twice. The list goes blank.
+    When I reopen the warehouse, all the items are still there."
+    "Stop"       [pause]
+
+Include what you did, what happened and what you expected. Mention the
+game version if you know it.
+
+Controls
+
+- Ctrl + Shift + F9 starts or stops a recording while a session is active.
+  If another app owns this shortcut, use voice commands or the buttons.
+- You can change both commands before starting a session. Choose two
+  different single words in the selected speech model's vocabulary.
+  A stop word in the middle of a sentence does not end a recording.
+- Each recording has a ten-minute limit. The session remains active.
+- The tray icon is gray when idle, mint while listening and orange
+  while recording. Right-click it to access sessions or exit.
+- Settings.txt saves the selected microphone, commands, language,
+  capture area and chime preference when you start a session.
+
+Sessions and files
+
+Each successful session gets its own folder, even without a recording.
+For example, Sessions\Session_2026-12-24_15-30-00 contains
+
+    Findings.md     All notes with relative links to their media
+    Screenshots\    PNG images taken at the start of each recording
+    Audio\          WAV files
+    Drafts\         Optional issue drafts, grouped by model
+
+Stop ends one recording. End session closes the session. Use the
+session selector to reopen older notes. Notes opens Findings.md in
+Notepad. Folder opens the selected session in Explorer. Open sessions
+folder in the tray menu shows all new sessions. Move the entire session
+folder to keep links intact. If Findings.md is locked, Spielnotiz tries
+to save the note in a separate Markdown file named after its ID.
+
+Vosk recognizes commands continuously during the session. Whisper Small
+uses up to four CPU threads to transcribe each recording in the background.
+If Whisper fails, the log marks the fallback transcript from Vosk.
+
+Upgrading
+
+Close Spielnotiz and back up your session folders and preferences before
+updating. Extract the new release into a separate folder. Copy Sessions
+and Settings.txt next to the new EXE. For version 1.0 or earlier, also
+copy Protokoll and Einstellungen.txt. Keep their original names. The app
+can read both layouts, including older media and issue drafts. Your
+existing notes stay in their original language. Review Speech before
+starting your first session after an upgrade.
+
+Local issue drafts
+
+After a session, close the game to free memory. Select the session and
+a model, then click Create drafts. No chat window is required. Each
+request uses the transcript, window title and a resized screenshot when
+available. Review the results before sharing them. Nothing is posted to
+GitHub. Each model skips its own existing drafts. Move a draft elsewhere
+to generate it again. Cancel keeps completed drafts.
+
+The optional models and their runtimes are separate from the ZIP.
+See ThirdParty.txt for links. Recording works without them.
+
+Unsloth Studio
+
+Install the web version in its default Windows location. Place the
+Unsloth folder next to the application folder or inside it. The folder
+Unsloth\Qwen4-35B-A3B-GGUF must contain both Qwen4-35B-A3B-UD-Q3_K_XL
+GGUF shards and mmproj-F16.gguf.
+
+The app can use an existing matching model on 127.0.0.1:8888 or start
+a private local backend for the batch. Unload a different active model
+or close Studio before trying again. The helper uses internal Studio
+interfaces. Compatibility may vary by version.
+
+To open a separate chat, run Unsloth-Studio.cmd or Qwen-4-Chat.cmd.
+The local web interface opens at http://127.0.0.1:8888. If prompted,
+set your own local password. Keep the console open while chatting.
+Press Ctrl+C to shut down the server you started.
+
+The bundled Studio profile requests a 131072-token context, Flash
+Attention, MTP, q4_0 K/V caches, mmap, --moe-cache-mib 8192,
+--moe-cache-cpu-share 0 and --cache-ram 0. Reload after changing
+the profile. Each issue draft has a 750-token output limit.
+
+Ollama
+
+Install Ollama and download your model first. Run "ollama pull
+qwen3.5:9b" or "ollama pull qwen4:35b-a3b" in a terminal. Select
+the matching option in Spielnotiz. The local API uses 127.0.0.1:11434.
+Use the smaller model if memory is limited. For a separate chat, run
+Ollama-Chat.cmd. Type /bye to leave the chat.
+
+Privacy and troubleshooting
+
+- The microphone is active throughout a session. Audio and images are
+  written when a note starts. Voice activation can include half a second
+  of preceding audio and the commands. Other voices may trigger notes.
+- Active window captures the visible client area, including overlays.
+  Full monitor captures the monitor containing the active window. End
+  the session before switching to private content. Check all files
+  before sharing them.
+- No signal? Check Windows microphone permissions, input selection and
+  headset mute. No chime? Check the speech language and say the command
+  on its own, then pause. Try another word or use the keyboard shortcut.
+- Dark image? Try borderless windowed mode or Full monitor. Protected
+  windows and some full-screen games may not be captured.
+- Recognition errors? Check names and game terms against the WAV file.
+  Reopen Notes to see recent entries. Avoid saving an outdated editor
+  view over a newer log.
