@@ -5,7 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 
-namespace Spielnotiz {
+namespace GameNotes {
     sealed class SessionLog {
         const string Prefix="Session_";
         public readonly string Folder;

@@ -7,7 +7,7 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Web.Script.Serialization;
 
-namespace Spielnotiz {
+namespace GameNotes {
     // All native audio buffers belong to the same worker. Avoid callbacks into managed code.
     sealed class Microphone : IDisposable {
         [StructLayout(LayoutKind.Sequential, Pack=2)]

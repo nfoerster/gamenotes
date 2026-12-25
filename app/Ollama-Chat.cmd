@@ -15,7 +15,7 @@ if errorlevel 1 (
   exit /b 1
 )
 echo Local Qwen 4 chat. Type /bye to exit.
-echo Run Spielnotiz.exe on its own to record notes.
+echo Run GameNotes.exe on its own to record notes.
 "%OLLAMA%" run qwen4:35b-a3b --keepalive 2m
 if errorlevel 1 (
   echo Close any games and check available memory.

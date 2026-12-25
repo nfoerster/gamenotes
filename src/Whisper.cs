@@ -6,7 +6,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
 
-namespace Spielnotiz {
+namespace GameNotes {
     // The microphone never waits for a transcript. Closing a session drains the queue.
     sealed class Transcripts : IDisposable {
         readonly BlockingCollection<Action> tasks=new BlockingCollection<Action>();

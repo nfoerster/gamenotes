@@ -9,7 +9,7 @@
 !/src/
 /src/*
 !/src/*.cs
-!/src/Spielnotiz.ico
+!/src/GameNotes.ico
 !/tests/
 /tests/*
 !/tests/Suite.cs

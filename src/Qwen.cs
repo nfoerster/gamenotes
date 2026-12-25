@@ -11,7 +11,7 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Web.Script.Serialization;
 
-namespace Spielnotiz {
+namespace GameNotes {
     sealed class Qwen {
         public const string Large="qwen4:35b-a3b", Compact="qwen3.5:9b", Unsloth="Unsloth Qwen4-35B-A3B UD-Q3_K_XL";
         const string Host="http://127.0.0.1:11434";

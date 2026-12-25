@@ -6,7 +6,7 @@ using System.Windows.Forms;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Text.RegularExpressions;
-using Spielnotiz;
+using GameNotes;
 
 class Suite {
     [DllImport("user32")] static extern IntPtr GetForegroundWindow();
@@ -66,7 +66,7 @@ class Suite {
                 // WAVE_FORMAT_QUERY does not open the microphone.
                 Check(waveInOpen(IntPtr.Zero,uint.MaxValue,new byte[]{1,0,1,0,128,62,0,0,0,125,0,0,2,0,16,0,0,0},
                     IntPtr.Zero,IntPtr.Zero,1)==0,"default input supports 16 kHz");
-                using(var window=new Form{Text="Spielnotiz Test",ClientSize=new Size(320,180),BackColor=Color.SeaGreen,
+                using(var window=new Form{Text="GameNotes Test",ClientSize=new Size(320,180),BackColor=Color.SeaGreen,
                     StartPosition=FormStartPosition.Manual,Location=new Point(75,85),TopMost=true}) {
                     window.Paint+=delegate(object sender,PaintEventArgs e) {
                         e.Graphics.FillRectangle(Brushes.Red,0,0,100,180);
@@ -104,6 +104,7 @@ class Suite {
                     window.Location=new Point(-16000,-16000);
                     window.Show();
                     Application.DoEvents();
+                    Check(window.Text=="GameNotes" && window.Controls.OfType<Label>().Any(c=>c.Text=="GameNotes"),"GameNotes title and header");
                     var picker=window.Controls.OfType<ComboBox>().Single(c=>c.SelectedItem is SessionLog);
                     Check(window.Controls.OfType<ComboBox>().Any(c=>c.Text=="English"),"English by default");
                     var drafts=window.Controls.OfType<Button>().Single(c=>c.Text=="Create drafts");

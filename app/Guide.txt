@@ -1,15 +1,15 @@
-SPIELNOTIZ   /   Playtest notes for Windows
+GameNotes   /   Playtest notes for Windows
 
 Getting started
 
 1. Extract the full Windows x64 ZIP to a writable folder. Keep the DLLs,
-   model folders and helper scripts next to Spielnotiz.exe. Start the EXE.
+   model folders and helper scripts next to GameNotes.exe. Start the EXE.
 2. Choose a microphone and the language you speak under Speech. English
    is the default. Select German for German commands and dictation.
    The interface and issue drafts stay in English.
 3. Choose Active window or Full monitor. Click Start session and check
    the microphone meter. Minimize the app and return to the game.
-4. Say "Feedback". Spielnotiz takes the screenshot as soon as it hears
+4. Say "Feedback". GameNotes takes the screenshot as soon as it hears
    the start word. Wait for the rising chime before describing the issue.
 5. Say "Stop" and pause. The falling chime confirms that recording has
    ended. You can start another note while Whisper finishes the transcript.
@@ -54,7 +54,7 @@ Stop ends one recording. End session closes the session. Use the
 session selector to reopen older notes. Notes opens Findings.md in
 Notepad. Folder opens the selected session in Explorer. Open sessions
 folder in the tray menu shows all new sessions. Move the entire session
-folder to keep links intact. If Findings.md is locked, Spielnotiz tries
+folder to keep links intact. If Findings.md is locked, GameNotes tries
 to save the note in a separate Markdown file named after its ID.
 
 Vosk recognizes commands continuously during the session. Whisper Small
@@ -63,7 +63,7 @@ If Whisper fails, the log marks the fallback transcript from Vosk.
 
 Upgrading
 
-Close Spielnotiz and back up your session folders and preferences before
+Close GameNotes and back up your session folders and preferences before
 updating. Extract the new release into a separate folder. Copy Sessions
 and Settings.txt next to the new EXE. For version 1.0 or earlier, also
 copy Protokoll and Einstellungen.txt. Keep their original names. The app
@@ -109,7 +109,7 @@ Ollama
 
 Install Ollama and download your model first. Run "ollama pull
 qwen3.5:9b" or "ollama pull qwen4:35b-a3b" in a terminal. Select
-the matching option in Spielnotiz. The local API uses 127.0.0.1:11434.
+the matching option in GameNotes. The local API uses 127.0.0.1:11434.
 Use the smaller model if memory is limited. For a separate chat, run
 Ollama-Chat.cmd. Type /bye to leave the chat.
 

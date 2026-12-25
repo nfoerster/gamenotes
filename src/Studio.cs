@@ -5,7 +5,7 @@ using System.Text;
 using System.Threading;
 using System.Web.Script.Serialization;
 
-namespace Spielnotiz {
+namespace GameNotes {
     // One instance per batch. Only send the note and a resized JPEG through stdin.
     sealed class Studio : IDisposable {
         readonly Process process;
@@ -38,8 +38,8 @@ namespace Spielnotiz {
                 }
                 string line=next.Result;
                 if(line==null) throw new IOException("Unsloth Studio stopped. Check available memory and the model folder.");
-                if(!line.StartsWith("SPIELNOTIZ ",StringComparison.Ordinal)) continue;
-                var reply=json.Deserialize<Reply>(line.Substring("SPIELNOTIZ ".Length));
+                if(!line.StartsWith("GAMENOTES ",StringComparison.Ordinal)) continue;
+                var reply=json.Deserialize<Reply>(line.Substring("GAMENOTES ".Length));
                 if(!string.IsNullOrEmpty(reply.error)) throw new IOException("Unsloth · "+reply.error);
                 if(string.IsNullOrWhiteSpace(reply.text)) throw new IOException("Unsloth returned no text.");
                 return reply.text;

@@ -1,4 +1,4 @@
-"""Measure a cold model start and repeated local generations using Spielnotiz's profile."""
+"""Measure a cold model start and repeated local generations using GameNotes's profile."""
 import base64
 import json
 import os

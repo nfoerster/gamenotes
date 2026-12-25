@@ -8,7 +8,7 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Windows.Forms;
 
-namespace Spielnotiz {
+namespace GameNotes {
     static class ScreenGrab {
         [StructLayout(LayoutKind.Sequential)] struct Rect { public int left,top,right,bottom; }
         [DllImport("user32")] static extern IntPtr GetForegroundWindow();

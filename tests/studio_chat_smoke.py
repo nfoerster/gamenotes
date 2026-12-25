@@ -32,7 +32,7 @@ def browser(url):
         with urllib.request.urlopen(url,timeout=10) as response:
             assert response.status == 200 and b"<html" in response.read().lower()
         report("Studio UI OK")
-        if os.environ.get("SPIELNOTIZ_SPEED") == "1":
+        if os.environ.get("GAMENOTES_SPEED") == "1":
             import json
             api=runpy.run_path(str(ROOT/"app"/"Studio.py"))
             backend=api["connect"](api["model_path"](), server_only=True)

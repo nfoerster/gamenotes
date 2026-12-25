@@ -1,4 +1,4 @@
-"""Use the local Unsloth Studio runtime for either local chat or Spielnotiz."""
+"""Use the local Unsloth Studio runtime for either local chat or GameNotes."""
 import contextlib
 import json
 import os
@@ -28,7 +28,7 @@ def model_path():
 
 
 def send(**result):
-    print("SPIELNOTIZ " + json.dumps(result, ensure_ascii=True), file=sys.__stdout__, flush=True)
+    print("GAMENOTES " + json.dumps(result, ensure_ascii=True), file=sys.__stdout__, flush=True)
 
 
 def connect(model, server_only=False):

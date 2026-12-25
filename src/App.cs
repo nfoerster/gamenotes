@@ -10,7 +10,7 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Windows.Forms;
 
-namespace Spielnotiz {
+namespace GameNotes {
     static class Program {
         [DllImport("user32")] static extern bool SetProcessDpiAwarenessContext(IntPtr mode);
         [STAThread] static void Main() {
@@ -19,8 +19,8 @@ namespace Spielnotiz {
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
             bool owner;
-            using(var mutex=new Mutex(true,@"Local\SpielnotizDesktop_V1",out owner)) {
-                if(!owner) { MessageBox.Show("Spielnotiz is already running. Click the tray icon to open it. To update, select Exit in the tray menu and restart the app.","Spielnotiz"); return; }
+            using(var mutex=new Mutex(true,@"Local\GameNotesDesktop_V1",out owner)) {
+                if(!owner) { MessageBox.Show("GameNotes is already running. Click the tray icon to open it. To update, select Exit in the tray menu and restart the app.","GameNotes"); return; }
                 Application.Run(new Dashboard());
             }
         }
@@ -129,12 +129,12 @@ namespace Spielnotiz {
             Font=Face(15);
             BackColor=Base; ForeColor=Ink; Icon=readyIcon;
             ClientSize=new Size(572,653);
-            Text="Spielnotiz";
+            Text="GameNotes";
             FormBorderStyle=FormBorderStyle.FixedSingle;
             MaximizeBox=false;
             StartPosition=FormStartPosition.CenterScreen;
             Place(new PictureBox{Image=readyIcon.ToBitmap(),SizeMode=PictureBoxSizeMode.Zoom},25,21,35,35);
-            Caption("Spielnotiz",69,16,215,42,25,Ink,true);
+            Caption("GameNotes",69,16,215,42,25,Ink,true);
             Caption("WHISPER   /   LOCAL",350,21,195,32,13,Mint,true).TextAlign=ContentAlignment.MiddleRight;
             status=Caption("Microphone off",43,83,345,40,24,Ink,true,Card);
             stamp=Caption("00:00",400,85,128,36,22,Dim,true,Card);
@@ -168,7 +168,7 @@ namespace Spielnotiz {
             drafts=ActionButton("Create drafts",265,594,281,42,Analyze);
             LoadPrefs();
             var menu=new ContextMenuStrip();
-            menu.Items.Add("Open Spielnotiz",null,delegate {Restore();});
+            menu.Items.Add("Open GameNotes",null,delegate {Restore();});
             trayPower=(ToolStripMenuItem)menu.Items.Add("Start session",null,delegate { Power(); });
             menu.Items.Add("Open sessions folder",null,delegate {Open(Folder);});
             menu.Items.Add("Exit",null,delegate {Close();});
@@ -236,7 +236,7 @@ namespace Spielnotiz {
                 Directory.CreateDirectory(Folder);
                 if(Directory.Exists(path)) Process.Start("explorer.exe","\""+path+"\"");
                 else Process.Start("notepad.exe","\""+path+"\"");
-            } catch(Exception e) { MessageBox.Show(e.Message,"Spielnotiz"); }
+            } catch(Exception e) { MessageBox.Show(e.Message,"GameNotes"); }
         }
         async void Analyze() {
             if(analysis!=null) {
@@ -277,7 +277,7 @@ namespace Spielnotiz {
         void Display(string text,Color color,Icon icon,string message) {
             status.Text=text;status.ForeColor=color;meter.Accent=color;
             hint.Text=message;
-            tray.Icon=icon;tray.Text="Spielnotiz · "+text;
+            tray.Icon=icon;tray.Text="GameNotes · "+text;
         }
         void Options(bool enabled) {
             foreach(Control c in new Control[]{begin,end,area,input,language,sound}) {
@@ -302,7 +302,7 @@ namespace Spielnotiz {
             keys.Text="Ctrl + Shift + F9   ·   Start or stop recording in game";
             Display(error==null?"Microphone off":"Session inactive",error==null?Ink:Coral,offIcon,
                 error??"Start a session, then switch to your game.");
-            if(error!=null && !Visible && !closing) tray.ShowBalloonTip(7000,"Spielnotiz",error,ToolTipIcon.Error);
+            if(error!=null && !Visible && !closing) tray.ShowBalloonTip(7000,"GameNotes",error,ToolTipIcon.Error);
             if(closing) Close();
         }
         void Ready() {
